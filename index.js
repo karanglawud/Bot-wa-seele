@@ -205,23 +205,23 @@ async function start() {
     const ci = Object.values(content || {}).find(v => v?.contextInfo)?.contextInfo
     const rawQ = ci?.quotedMessage
     const quoted = rawQ ? normalizeMessageContent(rawQ) : null
-    const src = kindOf(content) ? content : kindOf(quoted) ? quoted : null
-    let media = null
-    if (src) {
-      const kind = kindOf(src), inner = src[`${kind}Message`], fromQuote = src !== content
+    const buildMedia = (src, fromQuote) => {
+      const kind = kindOf(src), inner = src[`${kind}Message`]
       const key = fromQuote ? { remoteJid: from, id: ci.stanzaId, participant: ci.participant } : msg.key
-      media = {
+      return {
         kind, mime: inner.mimetype, seconds: toNum(inner.seconds), size: toNum(inner.fileLength),
         animated: !!inner.isAnimated,
         viewOnce: !!(inner.viewOnce || (fromQuote && (rawQ.viewOnceMessage || rawQ.viewOnceMessageV2 || rawQ.viewOnceMessageV2Extension))),
         download: () => downloadMediaMessage({ key, message: src }, 'buffer', {}, { logger, reuploadRequest: sock.updateMediaMessage }),
       }
     }
+    const quotedMedia = kindOf(quoted) ? buildMedia(quoted, true) : null   // media di pesan yang di-reply
+    const media = kindOf(content) ? buildMedia(content, false) : quotedMedia // media yang dipakai command (milik sendiri dulu)
 
     // objek konteks yang dipakai semua command & hook
     const c = {
       sock, msg, from, sender, isGroup, isDM, isOwner, isAdmin, botAdmin, meta, groupName,
-      text, content, ci, media, quotedText: getText(quoted).trim(),
+      text, content, ci, media, quotedMedia, quotedText: getText(quoted).trim(),
       commands: commandList, registry,
       get gd() { return isGroup ? g(from) : null },
       send: (payload, opts = {}) => send(from, payload, { quoted: msg, ...opts }),
@@ -257,7 +257,10 @@ async function start() {
     // ---------- cooldown 10 detik per orang ----------
     if (!(isOwner && OWNER_EXEMPT_COOLDOWN) && onCooldown(sender)) return
 
-    if (persona) return c.reply(pick(persona.reply))
+    if (persona) {
+      const r = pick(persona.reply)
+      return c.reply(typeof r === 'function' ? r() : r)   // balasan boleh berupa fungsi (jam, tanggal, dll)
+    }
 
     // ---------- command ----------
     if (def.group && !isGroup) return c.reply('Command ini cuma buat grup.')

@@ -9,10 +9,10 @@ export const PREFIX = '/'
 export const DEBUG = true                // true = tampilkan log tiap pesan masuk di terminal (matikan kalau sudah stabil)
 
 // Nomor owner (format 62, tanpa + dan tanpa spasi). Boleh lebih dari satu, termasuk ID @lid (lihat log DEBUG).
-export const OWNER_NUMBERS = (cfg.ownerNumbers ?? ['628xxxxxxxxx']).map(String)
+export const OWNER_NUMBERS = (cfg.ownerNumbers ?? ['628xxxxxxxxxx']).map(String)
 export const OWNER_READY = OWNER_NUMBERS.length > 0 && !OWNER_NUMBERS.some(n => /x/i.test(n))
 
-export const DEFAULT_CITY = cfg.defaultCity ?? 'Surakarta'   // kota default buat /sholat
+export const DEFAULT_CITY = cfg.defaultCity ?? 'Jakarta'   // kota default buat /sholat
 
 // ----- anti-spam & anti-ban -----
 export const USER_COOLDOWN = 10_000        // 1 orang cuma bisa dilayani 1x per 10 detik
@@ -47,4 +47,4 @@ export const STICKER_AUTHOR = 'Bot'
 // ----- balasan khusus owner -----
 export const OWNER_PERSONA = true          // aktifkan balasan khusus buat owner
 export const OWNER_PERSONA_IN_GROUP = true // kalau false, balasan khusus cuma di chat pribadi
-export const PERSONA_MAX_WORDS = 6         // cuma pesan pendek yang dibalas
+export const PERSONA_MAX_WORDS = 8         // cuma pesan pendek (maks sekian kata) yang dibalas

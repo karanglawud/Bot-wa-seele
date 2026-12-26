@@ -3,3 +3,6 @@ node_modules/
 db.json
 db.json.bak
 config.json
+start-seele.bat
+keepawake.ps1
+seele.ico
